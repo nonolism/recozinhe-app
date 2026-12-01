@@ -3,10 +3,11 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
+import { showAlert } from '../dialog';
 import { IconButton, PrimaryButton } from '../components/ui';
 import { colors, sizes, type } from '../theme';
 
@@ -24,7 +25,7 @@ export default function CameraScreen({ navigation }) {
       navigation.replace('PhotoResult', { photoId: photo.id, photo });
     } catch (error) {
       setSending(false);
-      Alert.alert('Não foi possível analisar a foto', error.message);
+      showAlert('Não foi possível analisar a foto', error.message);
     }
   }
 
@@ -69,14 +70,16 @@ export default function CameraScreen({ navigation }) {
             onPress={() => navigation.goBack()}
           />
           <Text style={styles.title}>Fotografar</Text>
-          <IconButton
-            icon={torch ? 'zap' : 'zap-off'}
-            label={torch ? 'Desligar lanterna' : 'Ligar lanterna'}
-            size={sizes.touchTarget}
-            color={colors.white}
-            background={OVERLAY}
-            onPress={() => setTorch((value) => !value)}
-          />
+          {Platform.OS !== 'web' && (
+            <IconButton
+              icon={torch ? 'zap' : 'zap-off'}
+              label={torch ? 'Desligar lanterna' : 'Ligar lanterna'}
+              size={sizes.touchTarget}
+              color={colors.white}
+              background={OVERLAY}
+              onPress={() => setTorch((value) => !value)}
+            />
+          )}
         </View>
 
         {hasPermission ? (
@@ -149,15 +152,18 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   title: { ...type.titleLarge, color: colors.white, flex: 1 },
-  frame: { alignSelf: 'center', width: '82%', aspectRatio: 1.05 },
+  frame: { alignSelf: 'center', width: '82%', maxWidth: 520, aspectRatio: 1.05 },
   corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.greenLight },
   topLeft: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 4 },
   topRight: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 4 },
   bottomLeft: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 4 },
   bottomRight: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 4 },
-  permission: { paddingHorizontal: 32, gap: 20 },
+  permission: { paddingHorizontal: 32, gap: 20, width: '100%', maxWidth: 520, alignSelf: 'center' },
   permissionText: { ...type.bodyLarge, color: colors.white, textAlign: 'center' },
   bottom: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

@@ -1,19 +1,22 @@
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
+import { showAlert } from '../dialog';
 import BottomBar from '../components/BottomBar';
 import ListItem from '../components/ListItem';
 import { EmptyState, Loading, TopAppBar } from '../components/ui';
 import { formatKg, shortDate } from '../format';
+import { pageStyle, useLayout } from '../layout';
 import { BOTTOM_SPACE, colors, sizes } from '../theme';
-import { groupStyle } from './PhotoHistoryScreen';
+import { groupStyle, LIST_WIDTH } from './PhotoHistoryScreen';
 
 export default function CookedRecipesScreen({ navigation }) {
   const [reuses, setReuses] = useState(null);
+  const layout = useLayout();
 
   useFocusEffect(
     useCallback(() => {
@@ -22,7 +25,7 @@ export default function CookedRecipesScreen({ navigation }) {
         .then(setReuses)
         .catch((error) => {
           setReuses([]);
-          Alert.alert('Erro', error.message);
+          showAlert('Erro', error.message);
         });
     }, []),
   );
@@ -31,11 +34,11 @@ export default function CookedRecipesScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <TopAppBar title="Receitas feitas" onBack={() => navigation.goBack()} />
+      <TopAppBar title="Receitas feitas" onBack={() => navigation.goBack()} maxWidth={LIST_WIDTH} />
       <FlatList
         data={list}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, pageStyle(layout, LIST_WIDTH), layout.rail && { paddingBottom: 48 }]}
         ListEmptyComponent={
           reuses === null ? (
             <Loading />
@@ -67,7 +70,7 @@ export default function CookedRecipesScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: sizes.margin, paddingTop: 8, paddingBottom: BOTTOM_SPACE },
+  content: { paddingTop: 8, paddingBottom: BOTTOM_SPACE },
   icon: {
     width: 40,
     height: 40,

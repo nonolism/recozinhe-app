@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../auth';
+import { showAlert } from '../dialog';
+import AuthLayout from '../components/AuthLayout';
 import Logo from '../components/Logo';
 import TextField from '../components/TextField';
 import { PrimaryButton, TextButton } from '../components/ui';
@@ -16,57 +17,57 @@ export default function LoginScreen({ navigation }) {
 
   async function handleLogin() {
     if (!username || !password) {
-      Alert.alert('Atenção', 'Preencha usuário e senha.');
+      showAlert('Atenção', 'Preencha usuário e senha.');
       return;
     }
     setLoading(true);
     try {
       await signIn(username.trim(), password);
     } catch (error) {
-      Alert.alert('Não foi possível entrar', error.message);
+      showAlert('Não foi possível entrar', error.message);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
-            <Logo size={64} />
-            <Text style={styles.title}>Bem-vindo de volta</Text>
-            <Text style={styles.subtitle}>Entre para continuar salvando comida e reduzindo desperdício.</Text>
-          </View>
+    <AuthLayout>
+      <View style={styles.header}>
+        <Logo size={64} />
+        <Text style={styles.title}>Bem-vindo de volta</Text>
+        <Text style={styles.subtitle}>Entre para continuar salvando comida e reduzindo desperdício.</Text>
+      </View>
 
-          <View style={styles.fields}>
-            <TextField
-              label="Usuário"
-              value={username}
-              onChangeText={setUsername}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <TextField label="Senha" value={password} onChangeText={setPassword} secureTextEntry />
-          </View>
+      <View style={styles.fields}>
+        <TextField
+          label="Usuário"
+          value={username}
+          onChangeText={setUsername}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <TextField
+          label="Senha"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          onSubmitEditing={handleLogin}
+        />
+      </View>
 
-          <TextButton
-            title="Esqueci minha senha"
-            style={styles.forgot}
-            onPress={() =>
-              Alert.alert('Esqueci minha senha', 'Para recuperar a senha, procure o administrador do sistema.')
-            }
-          />
+      <TextButton
+        title="Esqueci minha senha"
+        style={styles.forgot}
+        onPress={() => showAlert('Esqueci minha senha', 'Para recuperar a senha, procure o administrador do sistema.')}
+      />
 
-          <PrimaryButton title="Entrar" onPress={handleLogin} loading={loading} style={styles.mainButton} />
+      <PrimaryButton title="Entrar" onPress={handleLogin} loading={loading} style={styles.mainButton} />
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Não tem conta?</Text>
-            <TextButton title="Criar conta" color={colors.orangeDark} onPress={() => navigation.navigate('Register')} />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Não tem conta?</Text>
+        <TextButton title="Criar conta" color={colors.orangeDark} onPress={() => navigation.navigate('Register')} />
+      </View>
+    </AuthLayout>
   );
 }
 

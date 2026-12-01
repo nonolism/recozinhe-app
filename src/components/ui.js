@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { pageStyle, useLayout } from '../layout';
 import { colors, sizes, type } from '../theme';
 
 const BUTTON_HIT_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
@@ -13,10 +14,10 @@ export function PrimaryButton({ title, onPress, loading, color = colors.dark, te
       disabled={loading}
       hitSlop={BUTTON_HIT_SLOP}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.button,
         icon && styles.buttonWithIcon,
-        { backgroundColor: color, opacity: pressed || loading ? 0.85 : 1 },
+        { backgroundColor: color, opacity: pressed || loading ? 0.85 : hovered ? 0.92 : 1 },
         style,
       ]}
     >
@@ -39,11 +40,11 @@ export function OutlinedButton({ title, onPress, loading, icon, style }) {
       disabled={loading}
       hitSlop={BUTTON_HIT_SLOP}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.button,
         styles.outlined,
         icon && styles.buttonWithIcon,
-        { opacity: pressed || loading ? 0.7 : 1 },
+        { opacity: pressed || loading ? 0.7 : hovered ? 0.85 : 1 },
         style,
       ]}
     >
@@ -65,7 +66,7 @@ export function TextButton({ title, onPress, color = colors.greenDark, icon, sty
       onPress={onPress}
       hitSlop={BUTTON_HIT_SLOP}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.textButton, pressed && styles.textButtonPressed, style]}
+      style={({ pressed, hovered }) => [styles.textButton, (pressed || hovered) && styles.textButtonPressed, style]}
     >
       <Text style={[styles.buttonText, { color }]}>{title}</Text>
       {icon && <Feather name={icon} size={18} color={color} />}
@@ -93,9 +94,15 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.iconButton,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, opacity: pressed ? 0.7 : 1 },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: bg,
+          opacity: pressed ? 0.7 : hovered ? 0.85 : 1,
+        },
         style,
       ]}
     >
@@ -114,16 +121,23 @@ export function Fab({
   loading,
 }) {
   const insets = useSafeAreaInsets();
+  const { rail } = useLayout();
+  const bottom = rail ? 24 : sizes.navBar + insets.bottom + 16;
   return (
     <Pressable
       onPress={onPress}
       disabled={loading}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || label}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.fab,
         label && styles.fabExtended,
-        { backgroundColor: color, bottom: sizes.navBar + insets.bottom + 16, opacity: pressed || loading ? 0.85 : 1 },
+        {
+          backgroundColor: color,
+          bottom,
+          right: rail ? 24 : sizes.margin,
+          opacity: pressed || loading ? 0.85 : hovered ? 0.92 : 1,
+        },
       ]}
     >
       {loading ? (
@@ -139,12 +153,15 @@ export function Fab({
 }
 
 export function CameraFab({ navigation }) {
+  const { rail } = useLayout();
+  if (rail) return null;
   return <Fab icon="camera" accessibilityLabel="Fotografar alimento" onPress={() => navigation.navigate('Camera')} />;
 }
 
-export function TopAppBar({ title, onBack }) {
+export function TopAppBar({ title, onBack, maxWidth }) {
+  const layout = useLayout();
   return (
-    <View style={styles.topAppBar}>
+    <View style={[styles.topAppBar, layout.rail && pageStyle({ margin: layout.margin - 4 }, maxWidth)]}>
       <IconButton icon="arrow-left" label="Voltar" onPress={onBack} size={sizes.touchTarget} />
       <Text style={styles.topAppBarTitle} numberOfLines={1}>
         {title}

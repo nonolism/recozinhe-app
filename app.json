@@ -21,7 +21,13 @@
       "package": "com.recozinhe.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "ReCozinhe",
+      "shortName": "ReCozinhe",
+      "lang": "pt-BR",
+      "themeColor": "#231F18",
+      "backgroundColor": "#F6F1E6",
+      "output": "single"
     },
     "plugins": [
       "expo-font",
@@ -43,6 +49,9 @@
       "eas": {
         "projectId": "00f1d213-6727-4ca0-907e-4a666dbbde13"
       }
+    },
+    "experiments": {
+      "baseUrl": "/app"
     }
   }
 }

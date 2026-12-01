@@ -9,11 +9,11 @@ export default function ListItem({ leading, title, subtitle, trailing, chevron, 
       onPress={onPress}
       disabled={disabled || !onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [
+      style={({ pressed, hovered }) => [
         styles.item,
         { minHeight: subtitle ? 72 : 56 },
         divider && styles.divider,
-        pressed && styles.pressed,
+        (pressed || hovered) && styles.pressed,
       ]}
     >
       {leading}

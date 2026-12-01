@@ -9,7 +9,7 @@ export default function RecipeCard({ recipe, onPress, width }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${recipe.title}, ${recipeMeta(recipe)}`}
-      style={({ pressed }) => [styles.card, width ? { width } : styles.fill, pressed && styles.pressed]}
+      style={({ pressed, hovered }) => [styles.card, width ? { width } : styles.fill, (pressed || hovered) && styles.pressed]}
     >
       {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.image} /> : <View style={styles.image} />}
       <View style={styles.content}>

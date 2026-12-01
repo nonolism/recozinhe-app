@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, View } from 'react-native';
 
 import { useAuth } from '../auth';
+import { showAlert } from '../dialog';
+import AuthLayout from '../components/AuthLayout';
 import Logo from '../components/Logo';
 import TextField from '../components/TextField';
 import { PrimaryButton, TextButton } from '../components/ui';
@@ -19,7 +20,7 @@ export default function RegisterScreen({ navigation }) {
 
   async function handleRegister() {
     if (!name || !username || !password) {
-      Alert.alert('Atenção', 'Preencha nome, usuário e senha.');
+      showAlert('Atenção', 'Preencha nome, usuário e senha.');
       return;
     }
     const [firstName, ...rest] = name.trim().split(' ');
@@ -33,55 +34,51 @@ export default function RegisterScreen({ navigation }) {
         password,
       });
     } catch (error) {
-      Alert.alert('Não foi possível criar a conta', error.message);
+      showAlert('Não foi possível criar a conta', error.message);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={[styles.header, { marginBottom: 28 }]}>
-            <Logo size={56} />
-            <Text style={[styles.title, { marginTop: 20 }]}>Criar conta</Text>
-            <Text style={[styles.subtitle, { marginTop: 8 }]}>Comece a salvar comida e reduzir desperdício.</Text>
-          </View>
+    <AuthLayout>
+      <View style={[styles.header, { marginBottom: 28 }]}>
+        <Logo size={56} />
+        <Text style={[styles.title, { marginTop: 20 }]}>Criar conta</Text>
+        <Text style={[styles.subtitle, { marginTop: 8 }]}>Comece a salvar comida e reduzir desperdício.</Text>
+      </View>
 
-          <View style={styles.fields}>
-            <TextField label="Nome" value={name} onChangeText={setName} autoCapitalize="words" />
-            <TextField
-              label="Usuário"
-              value={username}
-              onChangeText={setUsername}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-            <TextField
-              label="E-mail"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-            />
-            <TextField
-              label="Senha"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              supportingText="Use pelo menos 8 caracteres."
-            />
-          </View>
+      <View style={styles.fields}>
+        <TextField label="Nome" value={name} onChangeText={setName} autoCapitalize="words" />
+        <TextField
+          label="Usuário"
+          value={username}
+          onChangeText={setUsername}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <TextField
+          label="E-mail"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TextField
+          label="Senha"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          supportingText="Use pelo menos 8 caracteres."
+        />
+      </View>
 
-          <PrimaryButton title="Criar conta" onPress={handleRegister} loading={loading} style={{ marginTop: 24 }} />
+      <PrimaryButton title="Criar conta" onPress={handleRegister} loading={loading} style={{ marginTop: 24 }} />
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Já tem conta?</Text>
-            <TextButton title="Entrar" color={colors.orangeDark} onPress={() => navigation.goBack()} />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Já tem conta?</Text>
+        <TextButton title="Entrar" color={colors.orangeDark} onPress={() => navigation.goBack()} />
+      </View>
+    </AuthLayout>
   );
 }

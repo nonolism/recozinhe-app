@@ -28,7 +28,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
   let response;
   try {
-    response = await fetch(API_URL + path, { method, headers, body: payload });
+    response = await fetch(API_URL + path, { method, headers, body: payload, credentials: 'omit' });
   } catch (error) {
     throw new Error(
       `Não foi possível conectar ao servidor (${API_URL}). ` +

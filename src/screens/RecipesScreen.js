@@ -9,6 +9,7 @@ import CategoryChips from '../components/CategoryChips';
 import RecipeCard from '../components/RecipeCard';
 import SearchBar from '../components/SearchBar';
 import { CameraFab, EmptyState, Loading, ScreenTitle, TopAppBar } from '../components/ui';
+import { gridColumns, itemWidth, pageStyle, useLayout } from '../layout';
 import { BOTTOM_SPACE, BOTTOM_SPACE_WITH_FAB, colors, sizes, type } from '../theme';
 
 export default function RecipesScreen({ navigation, suggested = false }) {
@@ -54,6 +55,20 @@ export default function RecipesScreen({ navigation, suggested = false }) {
     }, []),
   );
 
+  const layout = useLayout();
+  const { rail, contentWidth } = layout;
+  const columns = rail ? gridColumns(contentWidth, { minItem: 220, max: 5 }) : 2;
+  const cardWidth = rail ? itemWidth(contentWidth, columns) : null;
+  const bottomSpace = rail ? 48 : suggested ? BOTTOM_SPACE : BOTTOM_SPACE_WITH_FAB;
+
+  const searchBar = (
+    <SearchBar
+      value={search}
+      onChangeText={setSearch}
+      placeholder={suggested ? 'Procure nas sugestões' : 'Procure por receitas'}
+    />
+  );
+
   const emptyText = suggested
     ? 'Nenhuma sugestão ainda. Fotografe um alimento para receber receitas.'
     : 'Nenhuma receita encontrada.';
@@ -62,27 +77,33 @@ export default function RecipesScreen({ navigation, suggested = false }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       {suggested && <TopAppBar title="Receitas sugeridas" onBack={() => navigation.goBack()} />}
       <FlatList
+        key={`colunas-${columns}`}
         data={recipes || []}
         keyExtractor={(item) => String(item.id)}
-        numColumns={2}
-        columnWrapperStyle={styles.row}
-        contentContainerStyle={[styles.content, { paddingBottom: suggested ? BOTTOM_SPACE : BOTTOM_SPACE_WITH_FAB }]}
+        numColumns={columns}
+        columnWrapperStyle={rail ? styles.rowWide : styles.row}
+        contentContainerStyle={[styles.content, pageStyle(layout), { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
-          <View style={styles.header}>
-            {!suggested && <ScreenTitle>Receitas</ScreenTitle>}
-            <SearchBar
-              value={search}
-              onChangeText={setSearch}
-              placeholder={suggested ? 'Procure nas sugestões' : 'Procure por receitas'}
-            />
+          <View style={[styles.header, rail && styles.headerWide]}>
+            {rail ? (
+              <View style={styles.titleRow}>
+                {!suggested && <ScreenTitle>Receitas</ScreenTitle>}
+                <View style={styles.searchWide}>{searchBar}</View>
+              </View>
+            ) : (
+              <>
+                {!suggested && <ScreenTitle>Receitas</ScreenTitle>}
+                {searchBar}
+              </>
+            )}
             <CategoryChips categories={categories} selected={category} onSelect={setCategory} />
             {!!error && <Text style={styles.error}>{error}</Text>}
           </View>
         }
         ListEmptyComponent={recipes === null ? <Loading /> : <EmptyState text={emptyText} />}
         renderItem={({ item }) => (
-          <View style={styles.item}>
+          <View style={rail ? { width: cardWidth } : styles.item}>
             <RecipeCard recipe={item} onPress={() => navigation.navigate('RecipeDetail', { recipeId: item.id })} />
           </View>
         )}
@@ -98,7 +119,11 @@ export function SuggestedRecipesScreen(props) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: sizes.margin, paddingTop: 8 },
+  content: { paddingTop: 8 },
+  headerWide: { gap: 20, marginBottom: 24, paddingTop: 16 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' },
+  searchWide: { flex: 1, minWidth: 360, maxWidth: 720 },
+  rowWide: { gap: 16, marginBottom: 16 },
   header: { gap: 16, marginBottom: 16 },
   row: { justifyContent: 'space-between', marginBottom: 12 },
   item: { width: '48%' },

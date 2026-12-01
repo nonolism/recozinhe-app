@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLayout } from '../layout';
 import { colors, sizes, type } from '../theme';
 
 const DESTINATIONS = [
@@ -12,6 +13,8 @@ const DESTINATIONS = [
 
 export default function BottomBar({ navigation, active }) {
   const insets = useSafeAreaInsets();
+  const { rail } = useLayout();
+  if (rail) return null;
 
   return (
     <View style={[styles.bar, { height: sizes.navBar + insets.bottom, paddingBottom: insets.bottom }]}>

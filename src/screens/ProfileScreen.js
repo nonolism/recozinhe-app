@@ -1,15 +1,17 @@
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Alert, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import * as api from '../api';
+import { showAlert } from '../dialog';
 import { useAuth } from '../auth';
 import ListItem, { ListCard } from '../components/ListItem';
 import { CameraFab, IconButton, Loading, SectionTitle } from '../components/ui';
 import { formatKg, monthYear } from '../format';
+import { pageStyle, useLayout } from '../layout';
 import { BOTTOM_SPACE_WITH_FAB, colors, fonts, sizes, type } from '../theme';
 
 const ACHIEVEMENT_STYLE = {
@@ -21,6 +23,7 @@ const ACHIEVEMENT_STYLE = {
 export default function ProfileScreen({ navigation }) {
   const { signOut } = useAuth();
   const insets = useSafeAreaInsets();
+  const layout = useLayout();
   const [profile, setProfile] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -28,7 +31,7 @@ export default function ProfileScreen({ navigation }) {
     try {
       setProfile(await api.getProfile());
     } catch (error) {
-      Alert.alert('Erro', error.message);
+      showAlert('Erro', error.message);
     }
   }, []);
 
@@ -45,7 +48,7 @@ export default function ProfileScreen({ navigation }) {
   }
 
   function confirmSignOut() {
-    Alert.alert('Sair', 'Deseja sair da sua conta?', [
+    showAlert('Sair', 'Deseja sair da sua conta?', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Sair', style: 'destructive', onPress: signOut },
     ]);
@@ -63,13 +66,68 @@ export default function ProfileScreen({ navigation }) {
   const name = [profile.first_name, profile.last_name].filter(Boolean).join(' ') || profile.username;
   const initials = name.slice(0, 1).toUpperCase();
 
+  const statsCard = (
+    <View style={[styles.statsCard, layout.twoPane && { marginTop: 0 }]}>
+      <ProgressRing
+        percent={stats.monthly_goal_percent}
+        value={formatKg(stats.saved_kg_month)}
+        goal={`de ${formatKg(stats.monthly_goal_kg).replace(',0', '')}`}
+      />
+      <View style={styles.statsList}>
+        <StatRow label="Receitas feitas" value={stats.recipes_cooked} />
+        <StatRow label="Dias seguidos" value={stats.streak_days} />
+        <StatRow label="Meta mensal" value={`${stats.monthly_goal_percent}%`} />
+      </View>
+    </View>
+  );
+
+  const achievements = (
+    <View>
+      <SectionTitle style={[styles.sectionTitle, layout.twoPane && { marginTop: 0 }]}>Conquistas</SectionTitle>
+      <View style={styles.achievements}>
+        {stats.achievements.map((achievement) => {
+          const look = ACHIEVEMENT_STYLE[achievement.icon] || ACHIEVEMENT_STYLE.star;
+          return (
+            <View key={achievement.code} style={[styles.achievement, !achievement.unlocked && styles.locked]}>
+              <View style={[styles.achievementIcon, { backgroundColor: look.background }]}>
+                <Feather name={look.icon} size={20} color={look.color} />
+              </View>
+              <Text style={styles.achievementText}>{achievement.title}</Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  const menuCard = (
+    <ListCard style={[styles.menu, layout.twoPane && { marginTop: 24 }]}>
+      <ListItem
+        leading={<MenuIcon icon="file-text" color={colors.greenDark} background={colors.greenTint} />}
+        title="Receitas feitas"
+        chevron
+        onPress={() => navigation.navigate('CookedRecipes')}
+      />
+      <ListItem
+        divider
+        leading={<MenuIcon icon="camera" color={colors.orangeDark} background={colors.pink} />}
+        title="Histórico de Fotos"
+        chevron
+        onPress={() => navigation.navigate('PhotoHistory')}
+      />
+    </ListCard>
+  );
+
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: BOTTOM_SPACE_WITH_FAB }}
+        contentContainerStyle={[
+          { paddingBottom: layout.rail ? 48 : BOTTOM_SPACE_WITH_FAB },
+          layout.rail && pageStyle(layout, 1000),
+        ]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       >
-        <View style={[styles.banner, { height: 160 + insets.top }]}>
+        <View style={[styles.banner, { height: 160 + insets.top }, layout.rail && styles.bannerWide]}>
           <IconButton
             icon="log-out"
             label="Sair da conta"
@@ -89,53 +147,25 @@ export default function ProfileScreen({ navigation }) {
           )}
         </View>
 
-        <View style={styles.body}>
+        <View style={[styles.body, layout.rail && { paddingHorizontal: 0 }]}>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.since}>Reduzindo o desperdício desde {monthYear(profile.member_since)}</Text>
 
-          <View style={styles.statsCard}>
-            <ProgressRing
-              percent={stats.monthly_goal_percent}
-              value={formatKg(stats.saved_kg_month)}
-              goal={`de ${formatKg(stats.monthly_goal_kg).replace(',0', '')}`}
-            />
-            <View style={styles.statsList}>
-              <StatRow label="Receitas feitas" value={stats.recipes_cooked} />
-              <StatRow label="Dias seguidos" value={stats.streak_days} />
-              <StatRow label="Meta mensal" value={`${stats.monthly_goal_percent}%`} />
+          {layout.twoPane ? (
+            <View style={styles.panes}>
+              <View style={styles.pane}>
+                {statsCard}
+                {menuCard}
+              </View>
+              <View style={styles.pane}>{achievements}</View>
             </View>
-          </View>
-
-          <SectionTitle style={styles.sectionTitle}>Conquistas</SectionTitle>
-          <View style={styles.achievements}>
-            {stats.achievements.map((achievement) => {
-              const look = ACHIEVEMENT_STYLE[achievement.icon] || ACHIEVEMENT_STYLE.star;
-              return (
-                <View key={achievement.code} style={[styles.achievement, !achievement.unlocked && styles.locked]}>
-                  <View style={[styles.achievementIcon, { backgroundColor: look.background }]}>
-                    <Feather name={look.icon} size={20} color={look.color} />
-                  </View>
-                  <Text style={styles.achievementText}>{achievement.title}</Text>
-                </View>
-              );
-            })}
-          </View>
-
-          <ListCard style={styles.menu}>
-            <ListItem
-              leading={<MenuIcon icon="file-text" color={colors.greenDark} background={colors.greenTint} />}
-              title="Receitas feitas"
-              chevron
-              onPress={() => navigation.navigate('CookedRecipes')}
-            />
-            <ListItem
-              divider
-              leading={<MenuIcon icon="camera" color={colors.orangeDark} background={colors.pink} />}
-              title="Histórico de Fotos"
-              chevron
-              onPress={() => navigation.navigate('PhotoHistory')}
-            />
-          </ListCard>
+          ) : (
+            <>
+              {statsCard}
+              {achievements}
+              {menuCard}
+            </>
+          )}
         </View>
       </ScrollView>
       <CameraFab navigation={navigation} />
@@ -198,7 +228,13 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   },
+  bannerWide: { marginHorizontal: 0, marginTop: 16, borderRadius: 28 },
+  panes: { flexDirection: 'row', gap: 24, alignItems: 'flex-start', marginTop: 24 },
+  pane: { flex: 1 },
   logout: { position: 'absolute', right: 8 },
+  bannerWide: { marginHorizontal: 0, marginTop: 16, borderRadius: 28 },
+  panes: { flexDirection: 'row', gap: 24, alignItems: 'flex-start', marginTop: 24 },
+  pane: { flex: 1 },
   avatarBox: { marginTop: -52, marginLeft: 40 },
   avatar: { width: 104, height: 104, borderRadius: 20, borderWidth: 4, borderColor: colors.white },
   avatarEmpty: { backgroundColor: colors.greenBorder, alignItems: 'center', justifyContent: 'center' },

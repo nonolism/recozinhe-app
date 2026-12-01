@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
+import { showAlert } from '../dialog';
 import BottomBar from '../components/BottomBar';
 import { Fab, Loading, ScreenTitle, TopAppBar } from '../components/ui';
 import { formatKg, recipeMeta } from '../format';
+import { pageStyle, useLayout } from '../layout';
 import { BOTTOM_SPACE_WITH_FAB, colors, sizes, type } from '../theme';
 
 export default function RecipeDetailScreen({ navigation, route }) {
   const { recipeId, photoId } = route.params;
   const [recipe, setRecipe] = useState(null);
   const [saving, setSaving] = useState(false);
+  const layout = useLayout();
 
   useEffect(() => {
     api
       .getRecipe(recipeId)
       .then(setRecipe)
-      .catch((error) => Alert.alert('Erro', error.message));
+      .catch((error) => showAlert('Erro', error.message));
   }, [recipeId]);
 
   async function markAsCooked() {
@@ -26,9 +29,9 @@ export default function RecipeDetailScreen({ navigation, route }) {
       const body = { recipe: recipe.id };
       if (photoId) body.photo = photoId;
       const reuse = await api.registerReuse(body);
-      Alert.alert('Parabéns!', `Você reaproveitou ${formatKg(reuse.saved_kg, { space: true })} de alimento.`);
+      showAlert('Parabéns!', `Você reaproveitou ${formatKg(reuse.saved_kg, { space: true })} de alimento.`);
     } catch (error) {
-      Alert.alert('Erro', error.message);
+      showAlert('Erro', error.message);
     } finally {
       setSaving(false);
     }
@@ -43,33 +46,59 @@ export default function RecipeDetailScreen({ navigation, route }) {
     );
   }
 
+  const header = (
+    <>
+      <ScreenTitle>{recipe.title}</ScreenTitle>
+      <Text style={styles.meta}>
+        {recipe.category?.name} · {recipeMeta(recipe)}
+        {recipe.source === 'ia' ? ' · Gerada por IA' : ''}
+      </Text>
+    </>
+  );
+
+  const image = recipe.image ? (
+    <Image source={{ uri: recipe.image }} style={styles.image} />
+  ) : (
+    <View style={styles.image} />
+  );
+
+  const details = (
+    <View style={[styles.card, layout.twoPane && styles.cardWide]}>
+      <Text style={styles.cardTitle}>Ingredientes</Text>
+      {recipe.ingredients.map((item, index) => (
+        <Text key={index} style={styles.bullet}>
+          • {item}
+        </Text>
+      ))}
+
+      <Text style={[styles.cardTitle, { marginTop: 20 }]}>Modo de Preparo</Text>
+      {recipe.preparation_steps.map((step, index) => (
+        <Text key={index} style={styles.bullet}>
+          {index + 1}. {step}
+        </Text>
+      ))}
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <TopAppBar title="Receita" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content}>
-        <ScreenTitle>{recipe.title}</ScreenTitle>
-        <Text style={styles.meta}>
-          {recipe.category?.name} · {recipeMeta(recipe)}
-          {recipe.source === 'ia' ? ' · Gerada por IA' : ''}
-        </Text>
-
-        {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.image} /> : <View style={styles.image} />}
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Ingredientes</Text>
-          {recipe.ingredients.map((item, index) => (
-            <Text key={index} style={styles.bullet}>
-              • {item}
-            </Text>
-          ))}
-
-          <Text style={[styles.cardTitle, { marginTop: 20 }]}>Modo de Preparo</Text>
-          {recipe.preparation_steps.map((step, index) => (
-            <Text key={index} style={styles.bullet}>
-              {index + 1}. {step}
-            </Text>
-          ))}
-        </View>
+      <ScrollView contentContainerStyle={[styles.content, pageStyle(layout), layout.rail && styles.contentWide]}>
+        {layout.twoPane ? (
+          <View style={styles.panes}>
+            <View style={styles.pane}>
+              {header}
+              {image}
+            </View>
+            <View style={styles.pane}>{details}</View>
+          </View>
+        ) : (
+          <>
+            {header}
+            {image}
+            {details}
+          </>
+        )}
       </ScrollView>
 
       <Fab
@@ -87,7 +116,11 @@ export default function RecipeDetailScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: sizes.margin, paddingTop: 8, paddingBottom: BOTTOM_SPACE_WITH_FAB },
+  content: { paddingTop: 8, paddingBottom: BOTTOM_SPACE_WITH_FAB },
+  contentWide: { paddingBottom: 120 },
+  panes: { flexDirection: 'row', gap: 24, alignItems: 'flex-start' },
+  pane: { flex: 1 },
+  cardWide: { marginTop: 0, borderRadius: 28, padding: 24 },
   meta: { ...type.bodyMedium, color: colors.textSecondary, marginTop: 4 },
   image: {
     width: '100%',
