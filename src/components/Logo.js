@@ -2,7 +2,7 @@ import Svg, { Ellipse, Path } from 'react-native-svg';
 
 import { colors } from '../theme';
 
-// Logo do ReCozinhe: um círculo aberto com uma folha verde
+
 export default function Logo({ size = 40, color = colors.dark }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">

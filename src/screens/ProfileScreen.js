@@ -1,25 +1,26 @@
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import * as api from '../api';
 import { useAuth } from '../auth';
-import { Loading } from '../components/ui';
+import ListItem, { ListCard } from '../components/ListItem';
+import { CameraFab, IconButton, Loading, SectionTitle } from '../components/ui';
 import { formatKg, monthYear } from '../format';
-import { BOTTOM_BAR_SPACE, colors, fonts } from '../theme';
+import { BOTTOM_SPACE_WITH_FAB, colors, fonts, sizes, type } from '../theme';
 
-// Ícone e cor de cada conquista, como no Figma
 const ACHIEVEMENT_STYLE = {
-  star: { icon: 'star', color: colors.muted, background: '#ECEBDF' },
-  heart: { icon: 'heart', color: '#E5484D', background: colors.pink },
-  check: { icon: 'check', color: '#3E9B1F', background: '#E6F2DC' },
+  star: { icon: 'star', color: colors.textSecondary, background: '#ECEBDF' },
+  heart: { icon: 'heart', color: '#C9393E', background: colors.pink },
+  check: { icon: 'check', color: colors.greenDark, background: colors.greenTint },
 };
 
-// Tela "Perfil" do Figma
 export default function ProfileScreen({ navigation }) {
   const { signOut } = useAuth();
+  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -34,7 +35,7 @@ export default function ProfileScreen({ navigation }) {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load])
+    }, [load]),
   );
 
   async function refresh() {
@@ -63,84 +64,87 @@ export default function ProfileScreen({ navigation }) {
   const initials = name.slice(0, 1).toUpperCase();
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={{ paddingBottom: BOTTOM_BAR_SPACE }}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-    >
-      {/* Faixa escura do topo + foto do perfil */}
-      <View style={styles.banner}>
-        <Pressable style={styles.logout} onPress={confirmSignOut} accessibilityLabel="Sair">
-          <Feather name="log-out" size={18} color={colors.white} />
-        </Pressable>
-      </View>
-      <View style={styles.avatarBox}>
-        {profile.avatar ? (
-          <Image source={{ uri: profile.avatar }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarEmpty]}>
-            <Text style={styles.initials}>{initials}</Text>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.body}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.since}>Reduzindo o desperdício desde {monthYear(profile.member_since)}</Text>
-
-        {/* Card de impacto */}
-        <View style={styles.statsCard}>
-          <ProgressRing
-            percent={stats.monthly_goal_percent}
-            value={formatKg(stats.saved_kg_month)}
-            goal={`de ${formatKg(stats.monthly_goal_kg).replace(',0', '')}`}
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: BOTTOM_SPACE_WITH_FAB }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+      >
+        <View style={[styles.banner, { height: 160 + insets.top }]}>
+          <IconButton
+            icon="log-out"
+            label="Sair da conta"
+            color={colors.white}
+            background={colors.darkSoft}
+            onPress={confirmSignOut}
+            style={[styles.logout, { top: insets.top + 12 }]}
           />
-          <View style={styles.statsList}>
-            <StatRow label="Receitas feitas" value={stats.recipes_cooked} />
-            <StatRow label="Dias seguidos" value={stats.streak_days} />
-            <StatRow label="Meta mensal" value={`${stats.monthly_goal_percent}%`} />
+        </View>
+        <View style={styles.avatarBox}>
+          {profile.avatar ? (
+            <Image source={{ uri: profile.avatar }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarEmpty]}>
+              <Text style={styles.initials}>{initials}</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.body}>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.since}>Reduzindo o desperdício desde {monthYear(profile.member_since)}</Text>
+
+          <View style={styles.statsCard}>
+            <ProgressRing
+              percent={stats.monthly_goal_percent}
+              value={formatKg(stats.saved_kg_month)}
+              goal={`de ${formatKg(stats.monthly_goal_kg).replace(',0', '')}`}
+            />
+            <View style={styles.statsList}>
+              <StatRow label="Receitas feitas" value={stats.recipes_cooked} />
+              <StatRow label="Dias seguidos" value={stats.streak_days} />
+              <StatRow label="Meta mensal" value={`${stats.monthly_goal_percent}%`} />
+            </View>
           </View>
-        </View>
 
-        {/* Conquistas */}
-        <Text style={styles.sectionTitle}>Conquistas</Text>
-        <View style={styles.achievements}>
-          {stats.achievements.map((achievement) => {
-            const look = ACHIEVEMENT_STYLE[achievement.icon] || ACHIEVEMENT_STYLE.star;
-            return (
-              <View key={achievement.code} style={[styles.achievement, !achievement.unlocked && styles.locked]}>
-                <View style={[styles.achievementIcon, { backgroundColor: look.background }]}>
-                  <Feather name={look.icon} size={18} color={look.color} />
+          <SectionTitle style={styles.sectionTitle}>Conquistas</SectionTitle>
+          <View style={styles.achievements}>
+            {stats.achievements.map((achievement) => {
+              const look = ACHIEVEMENT_STYLE[achievement.icon] || ACHIEVEMENT_STYLE.star;
+              return (
+                <View key={achievement.code} style={[styles.achievement, !achievement.unlocked && styles.locked]}>
+                  <View style={[styles.achievementIcon, { backgroundColor: look.background }]}>
+                    <Feather name={look.icon} size={20} color={look.color} />
+                  </View>
+                  <Text style={styles.achievementText}>{achievement.title}</Text>
                 </View>
-                <Text style={styles.achievementText}>{achievement.title}</Text>
-              </View>
-            );
-          })}
-        </View>
+              );
+            })}
+          </View>
 
-        {/* Atalhos */}
-        <MenuButton
-          icon="file-text"
-          iconColor="#3E9B1F"
-          background="#E6F2DC"
-          title="Receitas feitas"
-          onPress={() => navigation.navigate('CookedRecipes')}
-        />
-        <MenuButton
-          icon="camera"
-          iconColor={colors.orange}
-          background={colors.pink}
-          title="Histórico de Fotos"
-          onPress={() => navigation.navigate('PhotoHistory')}
-        />
-      </View>
-    </ScrollView>
+          <ListCard style={styles.menu}>
+            <ListItem
+              leading={<MenuIcon icon="file-text" color={colors.greenDark} background={colors.greenTint} />}
+              title="Receitas feitas"
+              chevron
+              onPress={() => navigation.navigate('CookedRecipes')}
+            />
+            <ListItem
+              divider
+              leading={<MenuIcon icon="camera" color={colors.orangeDark} background={colors.pink} />}
+              title="Histórico de Fotos"
+              chevron
+              onPress={() => navigation.navigate('PhotoHistory')}
+            />
+          </ListCard>
+        </View>
+      </ScrollView>
+      <CameraFab navigation={navigation} />
+    </View>
   );
 }
 
-// Anel verde com os kg do mês em relação à meta
 function ProgressRing({ percent, value, goal }) {
-  const size = 104;
+  const size = 96;
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -178,67 +182,51 @@ function StatRow({ label, value }) {
   );
 }
 
-function MenuButton({ icon, iconColor, background, title, onPress }) {
+function MenuIcon({ icon, color, background }) {
   return (
-    <Pressable style={styles.menuButton} onPress={onPress}>
-      <View style={[styles.menuIcon, { backgroundColor: background }]}>
-        <Feather name={icon} size={18} color={iconColor} />
-      </View>
-      <Text style={styles.menuText}>{title}</Text>
-    </Pressable>
+    <View style={[styles.menuIcon, { backgroundColor: background }]}>
+      <Feather name={icon} size={20} color={color} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   banner: {
-    height: 180,
     backgroundColor: colors.dark,
-    marginHorizontal: 20,
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    marginHorizontal: sizes.margin,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
   },
-  logout: { position: 'absolute', top: 56, right: 16, padding: 8 },
-  avatarBox: { marginTop: -56, marginLeft: 50 },
-  avatar: { width: 108, height: 108, borderRadius: 20, borderWidth: 5, borderColor: colors.white },
+  logout: { position: 'absolute', right: 8 },
+  avatarBox: { marginTop: -52, marginLeft: 40 },
+  avatar: { width: 104, height: 104, borderRadius: 20, borderWidth: 4, borderColor: colors.white },
   avatarEmpty: { backgroundColor: colors.greenBorder, alignItems: 'center', justifyContent: 'center' },
-  initials: { fontFamily: fonts.title, fontSize: 40, color: colors.white },
-  body: { paddingHorizontal: 32 },
-  name: { fontFamily: fonts.title, fontSize: 26, color: colors.black, marginTop: 16, letterSpacing: 1 },
-  since: { color: colors.muted, fontSize: 14, marginTop: 6, letterSpacing: 0.5 },
+  initials: { fontFamily: fonts.title, fontSize: 40, color: colors.dark },
+  body: { paddingHorizontal: sizes.margin },
+  name: { ...type.headlineMedium, color: colors.dark, marginTop: 16 },
+  since: { ...type.bodyMedium, color: colors.textSecondary, marginTop: 4 },
   statsCard: {
-    marginTop: 28,
-    marginHorizontal: -12,
+    marginTop: 24,
     backgroundColor: colors.dark,
     borderRadius: 16,
-    paddingVertical: 32,
-    paddingHorizontal: 24,
+    padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 20,
   },
-  ringValue: { fontFamily: fonts.title, color: colors.white, fontSize: 18 },
-  ringGoal: { color: colors.muted, fontSize: 12 },
-  statsList: { flex: 1, gap: 14 },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  statLabel: { color: colors.greenLabel, fontSize: 12, opacity: 0.8 },
-  statValue: { color: colors.greenLight, fontFamily: fonts.title, fontSize: 14 },
-  sectionTitle: { fontFamily: fonts.title, fontSize: 21, color: colors.black, marginTop: 32, marginBottom: 14 },
+  ringValue: { fontFamily: fonts.title, color: colors.white, fontSize: 22, lineHeight: 28 },
+  ringGoal: { ...type.labelMedium, color: colors.onDarkSecondary },
+  statsList: { flex: 1, gap: 12 },
+  statRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  statLabel: { ...type.bodyMedium, color: colors.onDarkSecondary },
+  statValue: { ...type.titleMedium, color: colors.greenLight },
+  sectionTitle: { marginTop: 28, marginBottom: 12 },
   achievements: { flexDirection: 'row', gap: 12 },
-  achievement: { flex: 1, backgroundColor: colors.white, borderRadius: 12, padding: 14, minHeight: 100 },
+  achievement: { flex: 1, backgroundColor: colors.white, borderRadius: 12, padding: 12, minHeight: 100 },
   locked: { opacity: 0.4 },
-  achievementIcon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  achievementText: { fontSize: 11, color: colors.black, marginTop: 12, fontFamily: fonts.medium },
-  menuButton: {
-    marginTop: 18,
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    height: 72,
-    paddingHorizontal: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-  },
-  menuIcon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  menuText: { fontFamily: fonts.medium, fontSize: 16, color: colors.black },
+  achievementIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  achievementText: { ...type.labelMedium, color: colors.dark, marginTop: 12 },
+  menu: { marginTop: 24 },
+  menuIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

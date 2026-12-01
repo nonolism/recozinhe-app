@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
 import BottomBar from '../components/BottomBar';
 import RecipeCard from '../components/RecipeCard';
-import { EmptyState, Loading, PrimaryButton, ScreenTitle } from '../components/ui';
+import {
+  EmptyState,
+  Loading,
+  OutlinedButton,
+  PrimaryButton,
+  ScreenTitle,
+  SectionTitle,
+  TopAppBar,
+} from '../components/ui';
 import { formatKg } from '../format';
-import { BOTTOM_BAR_SPACE, colors, fonts } from '../theme';
+import { BOTTOM_SPACE, colors, sizes, type } from '../theme';
 
-/**
- * Resultado da análise de uma foto: o alimento identificado pela IA,
- * as receitas sugeridas e as formas de reaproveitamento.
- * Usa o mesmo visual da tela "Receita aberta" do Figma.
- */
 export default function PhotoResultScreen({ navigation, route }) {
   const { photoId } = route.params;
   const [photo, setPhoto] = useState(route.params.photo || null);
@@ -32,7 +35,7 @@ export default function PhotoResultScreen({ navigation, route }) {
     setSavingTip(tip.id);
     try {
       const reuse = await api.registerReuse({ tip: tip.id });
-      Alert.alert('Boa!', `Você reaproveitou ${formatKg(reuse.saved_kg)} de alimento.`);
+      Alert.alert('Boa!', `Você reaproveitou ${formatKg(reuse.saved_kg, { space: true })} de alimento.`);
     } catch (error) {
       Alert.alert('Erro', error.message);
     } finally {
@@ -42,9 +45,10 @@ export default function PhotoResultScreen({ navigation, route }) {
 
   if (!photo) {
     return (
-      <View style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <TopAppBar title="Resultado da foto" onBack={() => navigation.goBack()} />
         <Loading />
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -53,6 +57,7 @@ export default function PhotoResultScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <TopAppBar title="Resultado da foto" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenTitle>{identified ? food : 'Não identificamos o alimento'}</ScreenTitle>
 
@@ -71,16 +76,18 @@ export default function PhotoResultScreen({ navigation, route }) {
             <Text style={styles.message}>{photo.ai_message || 'Tente fotografar o alimento mais de perto.'}</Text>
             <PrimaryButton
               title="Tirar outra foto"
+              icon="camera"
               color={colors.orange}
+              textColor={colors.dark}
               onPress={() => navigation.replace('Camera')}
-              style={{ marginTop: 16 }}
+              style={{ marginTop: 8, alignSelf: 'flex-start' }}
             />
           </View>
         )}
 
         {identified && (
           <>
-            <Text style={styles.sectionTitle}>Receitas sugeridas</Text>
+            <SectionTitle style={styles.sectionTitle}>Receitas sugeridas</SectionTitle>
             {photo.suggested_recipes.length === 0 ? (
               <EmptyState text="Nenhuma receita para este alimento." />
             ) : (
@@ -98,16 +105,18 @@ export default function PhotoResultScreen({ navigation, route }) {
 
             {photo.reuse_tips.length > 0 && (
               <>
-                <Text style={styles.sectionTitle}>Outras formas de reaproveitar</Text>
+                <SectionTitle style={styles.sectionTitle}>Outras formas de reaproveitar</SectionTitle>
                 {photo.reuse_tips.map((tip) => (
                   <View key={tip.id} style={styles.tip}>
                     <Text style={styles.tipTitle}>{tip.title}</Text>
                     <Text style={styles.tipText}>{tip.description}</Text>
-                    <Pressable onPress={() => followTip(tip)} disabled={savingTip === tip.id}>
-                      <Text style={styles.tipButton}>
-                        {savingTip === tip.id ? 'Salvando...' : 'Segui essa dica ✓'}
-                      </Text>
-                    </Pressable>
+                    <OutlinedButton
+                      title="Segui essa dica"
+                      icon="check"
+                      loading={savingTip === tip.id}
+                      onPress={() => followTip(tip)}
+                      style={styles.tipButton}
+                    />
                   </View>
                 ))}
               </>
@@ -115,7 +124,7 @@ export default function PhotoResultScreen({ navigation, route }) {
           </>
         )}
       </ScrollView>
-      <BottomBar navigation={navigation} showBack />
+      <BottomBar navigation={navigation} active="home" />
     </SafeAreaView>
   );
 }
@@ -131,33 +140,32 @@ function Info({ label, value }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 24, paddingTop: 40, paddingBottom: BOTTOM_BAR_SPACE },
+  content: { paddingHorizontal: sizes.margin, paddingTop: 8, paddingBottom: BOTTOM_SPACE },
   image: {
     width: '100%',
     aspectRatio: 1.8,
-    borderRadius: 22,
-    borderWidth: 4,
+    borderRadius: 16,
+    borderWidth: 2,
     borderColor: colors.greenBorder,
     marginTop: 16,
     backgroundColor: colors.placeholder,
   },
   card: {
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: colors.greenBorder,
-    backgroundColor: '#F1EFE2',
-    padding: 20,
-    gap: 10,
+    marginTop: 16,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
   },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16 },
-  infoLabel: { color: colors.muted, fontSize: 14 },
-  infoValue: { color: colors.dark, fontSize: 14, fontFamily: fonts.medium, flexShrink: 1, textAlign: 'right' },
-  message: { color: colors.dark, fontSize: 14, lineHeight: 20 },
-  sectionTitle: { fontFamily: fonts.title, fontSize: 19, color: colors.black, marginTop: 32, marginBottom: 16 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 20 },
-  gridItem: { width: '47%' },
-  tip: { backgroundColor: colors.white, borderRadius: 16, padding: 18, marginBottom: 12 },
-  tipTitle: { fontFamily: fonts.title, fontSize: 15, color: colors.dark },
-  tipText: { color: colors.muted, fontSize: 14, lineHeight: 20, marginTop: 6 },
-  tipButton: { color: colors.green, fontFamily: fonts.title, fontSize: 14, marginTop: 12 },
+  infoLabel: { ...type.bodyMedium, color: colors.textSecondary },
+  infoValue: { ...type.bodyMedium, fontWeight: '500', color: colors.dark, flexShrink: 1, textAlign: 'right' },
+  message: { ...type.bodyMedium, color: colors.dark },
+  sectionTitle: { marginTop: 28, marginBottom: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  gridItem: { width: '48%' },
+  tip: { backgroundColor: colors.white, borderRadius: 12, padding: 16, marginBottom: 12 },
+  tipTitle: { ...type.titleMedium, color: colors.dark },
+  tipText: { ...type.bodyMedium, color: colors.textSecondary, marginTop: 4 },
+  tipButton: { marginTop: 12 },
 });

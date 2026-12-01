@@ -1,9 +1,8 @@
+import { Feather } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { colors, fonts } from '../theme';
+import { colors, sizes, type } from '../theme';
 
-// Abas "Todas / Sopas / Petiscos / Doces..." (rolam para o lado)
-// Ordem das abas igual à do Figma; categorias novas vão para o fim
 const ORDER = ['sopas', 'petiscos', 'doces', 'bebidas', 'pratos'];
 const position = (slug) => (ORDER.includes(slug) ? ORDER.indexOf(slug) : ORDER.length);
 
@@ -23,9 +22,13 @@ export default function CategoryChips({ categories, selected, onSelect }) {
           <Pressable
             key={category.slug || 'todas'}
             onPress={() => onSelect(category.slug)}
-            style={[styles.chip, isActive && styles.chipActive]}
+            hitSlop={{ top: 8, bottom: 8 }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            style={[styles.chip, isActive ? styles.chipActive : styles.chipIdle]}
           >
-            <Text style={[styles.text, isActive && styles.textActive]}>{category.name}</Text>
+            {isActive && <Feather name="check" size={18} color={colors.dark} />}
+            <Text style={styles.text}>{category.name}</Text>
           </Pressable>
         );
       })}
@@ -36,28 +39,32 @@ export default function CategoryChips({ categories, selected, onSelect }) {
 const styles = StyleSheet.create({
   scroll: {
     flexGrow: 0,
-    marginHorizontal: -24,
+    marginHorizontal: -sizes.margin,
   },
   row: {
-    gap: 10,
-    paddingHorizontal: 24,
+    gap: 8,
+    paddingHorizontal: sizes.margin,
+    paddingVertical: 8,
   },
   chip: {
-    backgroundColor: colors.white,
-    borderRadius: 10,
-    paddingHorizontal: 20,
-    height: 34,
-    justifyContent: 'center',
+    height: sizes.chip,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  chipIdle: {
+    borderWidth: 1,
+    borderColor: colors.outline,
+    paddingHorizontal: 16,
   },
   chipActive: {
-    backgroundColor: colors.dark,
+    backgroundColor: colors.chipSelected,
+    paddingLeft: 8,
+    paddingRight: 16,
   },
   text: {
-    fontFamily: fonts.title,
-    fontSize: 15,
+    ...type.labelLarge,
     color: colors.dark,
-  },
-  textActive: {
-    color: colors.white,
   },
 });

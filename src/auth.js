@@ -1,7 +1,3 @@
-/**
- * Guarda quem está logado. O token fica salvo no celular (AsyncStorage),
- * então o usuário não precisa entrar de novo toda vez que abre o app.
- */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useState } from 'react';
 

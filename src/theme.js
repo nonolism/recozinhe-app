@@ -1,21 +1,26 @@
-// Cores e fontes tiradas das telas do Figma
 export const colors = {
-  background: '#F6F1E6', // creme do fundo
-  dark: '#231F18', // marrom quase preto (botões, cards escuros, barra de navegação)
-  darkSoft: '#46413A', // item ativo da barra de navegação
-  green: '#5E7F45', // folha do logo, "Cozinhe", links
-  greenLight: '#8CC26B', // anel e números do perfil
-  greenLabel: '#8DB37A', // categoria nos cards (DOCES, PETISCOS...)
-  greenBorder: '#B5CBA6', // borda da imagem e do card da receita aberta
-  sticker: '#E7F7D7', // adesivo "foto" do card da tela inicial
-  orange: '#E0714F', // botão "Fotografar" e "Criar conta"
-  red: '#F04444', // botão de disparo da câmera
+  background: '#F6F1E6', 
+  dark: '#231F18', 
+  darkSoft: '#46413A', 
+  green: '#5E7F45', 
+  greenDark: '#4A6636', 
+  greenLight: '#8CC26B', 
+  greenBorder: '#B5CBA6', 
+  greenTint: '#E6F2DC', 
+  chipSelected: '#D7E8C8', 
+  sticker: '#E7F7D7', 
+  orange: '#E0714F', 
+  orangeDark: '#B04A2A', 
+  red: '#F04444', 
   pink: '#FDE2E2',
-  muted: '#8B8573', // textos secundários
-  placeholder: '#D9D9D9', // imagem cinza dos cards
+  textSecondary: '#5F5A4E', 
+  onDarkSecondary: '#D8D1C1', 
+  outline: '#7A7363', 
+  surfaceContainer: '#EFE9DC', 
+  placeholder: '#D9D9D9', 
   white: '#FFFFFF',
-  border: '#E4DFD3',
-  black: '#0F0F0F', // fundo da câmera
+  border: '#E4DFD3', 
+  black: '#0F0F0F', 
 };
 
 export const fonts = {
@@ -23,5 +28,32 @@ export const fonts = {
   medium: 'SpaceGrotesk_500Medium',
 };
 
-// Espaço no fim das telas para o conteúdo não ficar atrás da barra de navegação
-export const BOTTOM_BAR_SPACE = 120;
+export const type = {
+  headlineMedium: { fontFamily: fonts.title, fontSize: 28, lineHeight: 36 },
+  headlineSmall: { fontFamily: fonts.medium, fontSize: 24, lineHeight: 32 },
+  titleLarge: { fontFamily: fonts.medium, fontSize: 22, lineHeight: 28 },
+  sectionTitle: { fontFamily: fonts.title, fontSize: 22, lineHeight: 28 },
+  titleMedium: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24 },
+  bodyLarge: { fontSize: 16, lineHeight: 24 },
+  bodyMedium: { fontSize: 14, lineHeight: 20 },
+  bodySmall: { fontSize: 12, lineHeight: 16 },
+  labelLarge: { fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.1 },
+  labelMedium: { fontSize: 12, lineHeight: 16, fontWeight: '500', letterSpacing: 0.5 },
+};
+
+export const sizes = {
+  touchTarget: 48, 
+  button: 40, 
+  iconButton: 40, 
+  icon: 24, 
+  navBar: 80, 
+  topAppBar: 64, 
+  fab: 56, 
+  textField: 56, 
+  searchBar: 56, 
+  chip: 32, 
+  margin: 16, 
+};
+
+export const BOTTOM_SPACE = sizes.navBar + 24;
+export const BOTTOM_SPACE_WITH_FAB = sizes.navBar + sizes.fab + 32;

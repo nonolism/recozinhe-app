@@ -4,11 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
 import BottomBar from '../components/BottomBar';
-import { Loading, PrimaryButton, ScreenTitle } from '../components/ui';
+import { Fab, Loading, ScreenTitle, TopAppBar } from '../components/ui';
 import { formatKg, recipeMeta } from '../format';
-import { BOTTOM_BAR_SPACE, colors, fonts } from '../theme';
+import { BOTTOM_SPACE_WITH_FAB, colors, sizes, type } from '../theme';
 
-// Tela "Receita aberta" do Figma (ex.: Geleia rápida de limão siciliano)
 export default function RecipeDetailScreen({ navigation, route }) {
   const { recipeId, photoId } = route.params;
   const [recipe, setRecipe] = useState(null);
@@ -21,14 +20,13 @@ export default function RecipeDetailScreen({ navigation, route }) {
       .catch((error) => Alert.alert('Erro', error.message));
   }, [recipeId]);
 
-  // Registra o reaproveitamento: é isso que alimenta os números do Perfil
   async function markAsCooked() {
     setSaving(true);
     try {
       const body = { recipe: recipe.id };
       if (photoId) body.photo = photoId;
       const reuse = await api.registerReuse(body);
-      Alert.alert('Parabéns!', `Você reaproveitou ${formatKg(reuse.saved_kg)} de alimento.`);
+      Alert.alert('Parabéns!', `Você reaproveitou ${formatKg(reuse.saved_kg, { space: true })} de alimento.`);
     } catch (error) {
       Alert.alert('Erro', error.message);
     } finally {
@@ -38,71 +36,74 @@ export default function RecipeDetailScreen({ navigation, route }) {
 
   if (!recipe) {
     return (
-      <View style={styles.safe}>
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <TopAppBar title="Receita" onBack={() => navigation.goBack()} />
         <Loading />
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <TopAppBar title="Receita" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenTitle style={styles.title}>{recipe.title}</ScreenTitle>
+        <ScreenTitle>{recipe.title}</ScreenTitle>
         <Text style={styles.meta}>
           {recipe.category?.name} · {recipeMeta(recipe)}
           {recipe.source === 'ia' ? ' · Gerada por IA' : ''}
         </Text>
 
-        {recipe.image ? (
-          <Image source={{ uri: recipe.image }} style={styles.image} />
-        ) : (
-          <View style={styles.image} />
-        )}
+        {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.image} /> : <View style={styles.image} />}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Ingredientes</Text>
           {recipe.ingredients.map((item, index) => (
             <Text key={index} style={styles.bullet}>
-              •  {item}
+              • {item}
             </Text>
           ))}
 
           <Text style={[styles.cardTitle, { marginTop: 20 }]}>Modo de Preparo</Text>
           {recipe.preparation_steps.map((step, index) => (
             <Text key={index} style={styles.bullet}>
-              •  {step}
+              {index + 1}. {step}
             </Text>
           ))}
         </View>
-
-        <PrimaryButton title="Fiz essa receita" onPress={markAsCooked} loading={saving} style={{ marginTop: 24 }} />
       </ScrollView>
-      <BottomBar navigation={navigation} showBack />
+
+      <Fab
+        icon="check"
+        label="Fiz essa receita"
+        color={colors.greenLight}
+        textColor={colors.dark}
+        loading={saving}
+        onPress={markAsCooked}
+      />
+      <BottomBar navigation={navigation} active="recipes" />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 24, paddingTop: 40, paddingBottom: BOTTOM_BAR_SPACE },
-  title: { lineHeight: 34 },
-  meta: { color: colors.muted, fontSize: 13, marginTop: 6 },
+  content: { paddingHorizontal: sizes.margin, paddingTop: 8, paddingBottom: BOTTOM_SPACE_WITH_FAB },
+  meta: { ...type.bodyMedium, color: colors.textSecondary, marginTop: 4 },
   image: {
     width: '100%',
     aspectRatio: 1.8,
-    borderRadius: 22,
-    borderWidth: 4,
+    borderRadius: 16,
+    borderWidth: 2,
     borderColor: colors.greenBorder,
     marginTop: 16,
     backgroundColor: colors.placeholder,
   },
   card: {
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: colors.greenBorder,
-    backgroundColor: '#F1EFE2',
-    padding: 20,
+    marginTop: 16,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    padding: 16,
   },
-  cardTitle: { fontFamily: fonts.title, fontSize: 15, color: colors.black, marginBottom: 12 },
-  bullet: { fontSize: 15, color: colors.black, lineHeight: 21, marginBottom: 2 },
+  cardTitle: { ...type.titleMedium, color: colors.dark, marginBottom: 8 },
+  bullet: { ...type.bodyLarge, color: colors.dark, marginBottom: 4 },
 });

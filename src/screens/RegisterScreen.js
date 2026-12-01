@@ -1,22 +1,14 @@
 import { useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth';
 import Logo from '../components/Logo';
-import { PrimaryButton } from '../components/ui';
+import TextField from '../components/TextField';
+import { PrimaryButton, TextButton } from '../components/ui';
+import { colors } from '../theme';
 import { authStyles as styles } from './LoginScreen';
 
-// Tela "Criar conta" (link da tela de Login), no mesmo visual do Login
 export default function RegisterScreen({ navigation }) {
   const { signUp } = useAuth();
   const [name, setName] = useState('');
@@ -47,37 +39,47 @@ export default function RegisterScreen({ navigation }) {
     }
   }
 
-  const fields = [
-    { label: 'NOME', value: name, onChange: setName, props: { autoCapitalize: 'words' } },
-    { label: 'USUÁRIO', value: username, onChange: setUsername, props: { autoCapitalize: 'none', autoCorrect: false } },
-    { label: 'E-MAIL', value: email, onChange: setEmail, props: { autoCapitalize: 'none', keyboardType: 'email-address' } },
-    { label: 'SENHA', value: password, onChange: setPassword, props: { secureTextEntry: true } },
-  ];
-
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={[styles.header, { marginBottom: 28 }]}>
             <Logo size={56} />
-            <Text style={styles.title}>Criar conta</Text>
-            <Text style={styles.subtitle}>Comece a salvar comida{'\n'}e reduzir desperdício.</Text>
+            <Text style={[styles.title, { marginTop: 20 }]}>Criar conta</Text>
+            <Text style={[styles.subtitle, { marginTop: 8 }]}>Comece a salvar comida e reduzir desperdício.</Text>
           </View>
 
-          {fields.map((field, index) => (
-            <View key={field.label} style={{ marginTop: index ? 18 : 0 }}>
-              <Text style={styles.label}>{field.label}</Text>
-              <TextInput style={styles.input} value={field.value} onChangeText={field.onChange} {...field.props} />
-            </View>
-          ))}
+          <View style={styles.fields}>
+            <TextField label="Nome" value={name} onChangeText={setName} autoCapitalize="words" />
+            <TextField
+              label="Usuário"
+              value={username}
+              onChangeText={setUsername}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TextField
+              label="E-mail"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+            />
+            <TextField
+              label="Senha"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              supportingText="Use pelo menos 8 caracteres."
+            />
+          </View>
 
-          <PrimaryButton title="Criar conta" onPress={handleRegister} loading={loading} style={{ marginTop: 28 }} />
+          <PrimaryButton title="Criar conta" onPress={handleRegister} loading={loading} style={{ marginTop: 24 }} />
 
-          <Pressable onPress={() => navigation.goBack()} style={styles.footer}>
-            <Text style={styles.footerText}>
-              Já tem conta? <Text style={styles.footerLink}>Entrar</Text>
-            </Text>
-          </Pressable>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Já tem conta?</Text>
+            <TextButton title="Entrar" color={colors.orangeDark} onPress={() => navigation.goBack()} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

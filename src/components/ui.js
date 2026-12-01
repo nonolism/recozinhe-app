@@ -1,28 +1,155 @@
-// Peças simples de interface usadas em várias telas
+import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts } from '../theme';
+import { colors, sizes, type } from '../theme';
 
-export function PrimaryButton({ title, onPress, loading, color = colors.dark, icon, style }) {
+const BUTTON_HIT_SLOP = { top: 4, bottom: 4, left: 0, right: 0 };
+
+export function PrimaryButton({ title, onPress, loading, color = colors.dark, textColor = colors.white, icon, style }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={loading}
+      hitSlop={BUTTON_HIT_SLOP}
+      accessibilityRole="button"
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: color, opacity: pressed || loading ? 0.8 : 1 },
+        icon && styles.buttonWithIcon,
+        { backgroundColor: color, opacity: pressed || loading ? 0.85 : 1 },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.white} />
+        <ActivityIndicator color={textColor} />
       ) : (
         <View style={styles.buttonContent}>
-          {icon}
-          <Text style={styles.buttonText}>{title}</Text>
+          {icon && <Feather name={icon} size={18} color={textColor} />}
+          <Text style={[styles.buttonText, { color: textColor }]}>{title}</Text>
         </View>
       )}
     </Pressable>
+  );
+}
+
+export function OutlinedButton({ title, onPress, loading, icon, style }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={loading}
+      hitSlop={BUTTON_HIT_SLOP}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.button,
+        styles.outlined,
+        icon && styles.buttonWithIcon,
+        { opacity: pressed || loading ? 0.7 : 1 },
+        style,
+      ]}
+    >
+      <View style={styles.buttonContent}>
+        {loading ? (
+          <ActivityIndicator size="small" color={colors.greenDark} />
+        ) : (
+          icon && <Feather name={icon} size={18} color={colors.greenDark} />
+        )}
+        <Text style={[styles.buttonText, { color: colors.greenDark }]}>{title}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+export function TextButton({ title, onPress, color = colors.greenDark, icon, style }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={BUTTON_HIT_SLOP}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.textButton, pressed && styles.textButtonPressed, style]}
+    >
+      <Text style={[styles.buttonText, { color }]}>{title}</Text>
+      {icon && <Feather name={icon} size={18} color={color} />}
+    </Pressable>
+  );
+}
+
+export function IconButton({
+  icon,
+  onPress,
+  label,
+  variant = 'standard',
+  color,
+  background,
+  size = sizes.iconButton,
+  style,
+}) {
+  const filled = variant === 'filled';
+  const bg = background || (filled ? colors.dark : 'transparent');
+  const iconColor = color || (filled ? colors.white : colors.dark);
+  const slop = Math.max(0, (sizes.touchTarget - size) / 2);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { width: size, height: size, borderRadius: size / 2, backgroundColor: bg, opacity: pressed ? 0.7 : 1 },
+        style,
+      ]}
+    >
+      <Feather name={icon} size={sizes.icon} color={iconColor} />
+    </Pressable>
+  );
+}
+
+export function Fab({
+  icon,
+  label,
+  onPress,
+  accessibilityLabel,
+  color = colors.orange,
+  textColor = colors.dark,
+  loading,
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={loading}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || label}
+      style={({ pressed }) => [
+        styles.fab,
+        label && styles.fabExtended,
+        { backgroundColor: color, bottom: sizes.navBar + insets.bottom + 16, opacity: pressed || loading ? 0.85 : 1 },
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={textColor} />
+      ) : (
+        <>
+          <Feather name={icon} size={sizes.icon} color={textColor} />
+          {label && <Text style={[styles.buttonText, { color: textColor }]}>{label}</Text>}
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+export function CameraFab({ navigation }) {
+  return <Fab icon="camera" accessibilityLabel="Fotografar alimento" onPress={() => navigation.navigate('Camera')} />;
+}
+
+export function TopAppBar({ title, onBack }) {
+  return (
+    <View style={styles.topAppBar}>
+      <IconButton icon="arrow-left" label="Voltar" onPress={onBack} size={sizes.touchTarget} />
+      <Text style={styles.topAppBarTitle} numberOfLines={1}>
+        {title}
+      </Text>
+    </View>
   );
 }
 
@@ -30,10 +157,14 @@ export function ScreenTitle({ children, style }) {
   return <Text style={[styles.title, style]}>{children}</Text>;
 }
 
+export function SectionTitle({ children, style }) {
+  return <Text style={[styles.sectionTitle, style]}>{children}</Text>;
+}
+
 export function Loading() {
   return (
     <View style={styles.center}>
-      <ActivityIndicator size="large" color={colors.green} />
+      <ActivityIndicator size="large" color={colors.greenDark} />
     </View>
   );
 }
@@ -44,11 +175,20 @@ export function EmptyState({ text }) {
 
 const styles = StyleSheet.create({
   button: {
-    height: 52,
-    borderRadius: 14,
+    height: sizes.button,
+    borderRadius: sizes.button / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
+  },
+  buttonWithIcon: {
+    paddingLeft: 16,
+  },
+  outlined: {
+    borderWidth: 1,
+    borderColor: colors.outline,
+    backgroundColor: 'transparent',
+    alignSelf: 'flex-start',
   },
   buttonContent: {
     flexDirection: 'row',
@@ -56,13 +196,62 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
+    ...type.labelLarge,
     color: colors.white,
-    fontFamily: fonts.title,
-    fontSize: 16,
+  },
+  textButton: {
+    height: sizes.button,
+    borderRadius: sizes.button / 2,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  textButtonPressed: {
+    backgroundColor: 'rgba(74, 102, 54, 0.1)',
+  },
+  iconButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fab: {
+    position: 'absolute',
+    right: sizes.margin,
+    minWidth: sizes.fab,
+    height: sizes.fab,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  fabExtended: {
+    paddingLeft: 16,
+    paddingRight: 20,
+  },
+  topAppBar: {
+    height: sizes.topAppBar,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 4,
+  },
+  topAppBarTitle: {
+    ...type.titleLarge,
+    flex: 1,
+    color: colors.dark,
   },
   title: {
-    fontFamily: fonts.title,
-    fontSize: 28,
+    ...type.headlineMedium,
+    color: colors.dark,
+  },
+  sectionTitle: {
+    ...type.sectionTitle,
     color: colors.dark,
   },
   center: {
@@ -72,11 +261,10 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   empty: {
-    color: colors.muted,
-    fontSize: 14,
+    ...type.bodyMedium,
+    color: colors.textSecondary,
     textAlign: 'center',
     paddingVertical: 32,
     paddingHorizontal: 16,
-    lineHeight: 20,
   },
 });

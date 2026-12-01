@@ -1,51 +1,61 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { recipeMeta } from '../format';
-import { colors } from '../theme';
+import { colors, type } from '../theme';
 
-// Card de receita: imagem, categoria, título e "20 min - Fácil"
 export default function RecipeCard({ recipe, onPress, width }) {
   return (
-    <Pressable onPress={onPress} style={[styles.card, width && { width }]}>
-      {recipe.image ? (
-        <Image source={{ uri: recipe.image }} style={styles.image} />
-      ) : (
-        <View style={styles.image} />
-      )}
-      <Text style={styles.category}>{recipe.category?.name?.toUpperCase()}</Text>
-      <Text style={styles.title} numberOfLines={2}>
-        {recipe.title}
-      </Text>
-      <Text style={styles.meta}>{recipeMeta(recipe)}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${recipe.title}, ${recipeMeta(recipe)}`}
+      style={({ pressed }) => [styles.card, width ? { width } : styles.fill, pressed && styles.pressed]}
+    >
+      {recipe.image ? <Image source={{ uri: recipe.image }} style={styles.image} /> : <View style={styles.image} />}
+      <View style={styles.content}>
+        <Text style={styles.category}>{recipe.category?.name?.toUpperCase()}</Text>
+        <Text style={styles.title} numberOfLines={2}>
+          {recipe.title}
+        </Text>
+        <Text style={styles.meta}>{recipeMeta(recipe)}</Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  
+  fill: {
     flex: 1,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   image: {
     width: '100%',
-    aspectRatio: 1.25,
-    borderRadius: 14,
+    aspectRatio: 1.6,
     backgroundColor: colors.placeholder,
   },
+  content: {
+    padding: 12,
+    gap: 4,
+  },
   category: {
-    marginTop: 10,
-    fontSize: 11,
-    letterSpacing: 0.5,
-    color: colors.greenLabel,
+    ...type.labelMedium,
+    color: colors.greenDark,
   },
   title: {
-    marginTop: 4,
-    fontSize: 13,
+    ...type.titleMedium,
+    lineHeight: 22,
     color: colors.dark,
-    lineHeight: 17,
   },
   meta: {
-    marginTop: 6,
-    fontSize: 11,
-    color: colors.muted,
+    ...type.bodySmall,
+    color: colors.textSecondary,
   },
 });

@@ -1,7 +1,3 @@
-/**
- * Todas as chamadas ao backend ficam aqui.
- * Cada função corresponde a um endpoint do Django (ver README do backend).
- */
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
@@ -14,7 +10,6 @@ export function setToken(value) {
   token = value;
 }
 
-// Chamado quando o backend responde 401 (token inválido): o app volta para o login
 export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
@@ -25,7 +20,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
   let payload;
   if (form) {
-    payload = form; // multipart: o fetch define o Content-Type sozinho
+    payload = form;
   } else if (body) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body);
@@ -60,7 +55,6 @@ async function request(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
-// Transforma o erro do Django em uma frase para mostrar ao usuário
 function errorMessage(data, status) {
   if (!data) return `Erro ${status} no servidor.`;
   if (typeof data.detail === 'string') return data.detail;
@@ -93,15 +87,12 @@ export const getProfile = () => request('/profile/');
 export async function uploadPhoto(uri, source) {
   const form = new FormData();
   if (Platform.OS === 'web') {
-    // No navegador, a foto vira um Blob
     const blob = await (await fetch(uri)).blob();
     form.append('image', blob, 'foto.jpg');
   } else {
-    // No celular, o Expo 57 envia arquivos como File (do expo-file-system).
-    // O formato antigo { uri, name, type } não funciona mais.
     form.append('image', new File(uri));
   }
-  form.append('source', source); // 'camera' ou 'galeria'
+  form.append('source', source);
   return request('/photos/', { method: 'POST', form });
 }
 

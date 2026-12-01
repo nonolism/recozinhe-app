@@ -1,73 +1,73 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '../theme';
+import { colors, sizes, type } from '../theme';
 
-/**
- * Barra escura arredondada do Figma, com 4 ícones: início, câmera, receitas e perfil.
- * - active: qual ícone fica destacado ('home', 'recipes' ou 'profile')
- * - showBack: nas telas internas (ex.: Receita aberta) o 3º ícone vira "voltar",
- *   como no Figma.
- */
-export default function BottomBar({ navigation, active, showBack = false }) {
+const DESTINATIONS = [
+  { key: 'home', screen: 'Home', icon: 'home', label: 'Início' },
+  { key: 'recipes', screen: 'Recipes', icon: 'file-text', label: 'Receitas' },
+  { key: 'profile', screen: 'Profile', icon: 'user', label: 'Perfil' },
+];
+
+export default function BottomBar({ navigation, active }) {
   const insets = useSafeAreaInsets();
-  const go = (screen) => navigation.navigate('Main', { screen });
-
-  const items = [
-    { key: 'home', icon: 'home', onPress: () => go('Home') },
-    { key: 'camera', icon: 'camera', onPress: () => navigation.navigate('Camera') },
-    showBack
-      ? { key: 'back', icon: 'arrow-left-circle', onPress: () => navigation.goBack(), highlight: true }
-      : { key: 'recipes', icon: 'file-text', onPress: () => go('Recipes') },
-    { key: 'profile', icon: 'user', onPress: () => go('Profile') },
-  ];
 
   return (
-    <View style={[styles.wrapper, { bottom: Math.max(insets.bottom, 12) + 8 }]} pointerEvents="box-none">
-      <View style={styles.bar}>
-        {items.map((item) => {
-          const isActive = item.highlight || item.key === active;
-          return (
-            <Pressable
-              key={item.key}
-              onPress={item.onPress}
-              style={[styles.item, isActive && styles.itemActive]}
-              accessibilityRole="button"
-              accessibilityLabel={item.key}
-            >
-              <Feather name={item.icon} size={22} color={colors.white} />
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={[styles.bar, { height: sizes.navBar + insets.bottom, paddingBottom: insets.bottom }]}>
+      {DESTINATIONS.map((item) => {
+        const isActive = item.key === active;
+        return (
+          <Pressable
+            key={item.key}
+            onPress={() => navigation.navigate('Main', { screen: item.screen })}
+            style={styles.item}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={item.label}
+          >
+            <View style={[styles.indicator, isActive && styles.indicatorActive]}>
+              <Feather name={item.icon} size={sizes.icon} color={isActive ? colors.dark : colors.onDarkSecondary} />
+            </View>
+            <Text style={[styles.label, isActive && styles.labelActive]}>{item.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: 'absolute',
-    left: 20,
-    right: 20,
-  },
   bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: colors.dark,
-    borderRadius: 32,
-    height: 62,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 12,
   },
   item: {
-    width: 50,
-    height: 42,
-    borderRadius: 14,
+    flex: 1,
+    alignItems: 'center',
+    paddingTop: 12,
+    gap: 4,
+  },
+  indicator: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  itemActive: {
-    backgroundColor: colors.darkSoft,
+  indicatorActive: {
+    backgroundColor: colors.greenLight,
+  },
+  label: {
+    ...type.labelMedium,
+    color: colors.onDarkSecondary,
+  },
+  labelActive: {
+    color: colors.white,
+    fontWeight: '700',
   },
 });

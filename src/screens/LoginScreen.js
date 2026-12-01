@@ -1,23 +1,13 @@
 import { useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../auth';
 import Logo from '../components/Logo';
-import { PrimaryButton } from '../components/ui';
-import { colors, fonts } from '../theme';
+import TextField from '../components/TextField';
+import { PrimaryButton, TextButton } from '../components/ui';
+import { colors, type } from '../theme';
 
-// Tela "Login" do Figma
 export default function LoginScreen({ navigation }) {
   const { signIn } = useAuth();
   const [username, setUsername] = useState('');
@@ -46,38 +36,34 @@ export default function LoginScreen({ navigation }) {
           <View style={styles.header}>
             <Logo size={64} />
             <Text style={styles.title}>Bem-vindo de volta</Text>
-            <Text style={styles.subtitle}>
-              Entre para continuar salvando comida{'\n'}e reduzindo desperdício.
-            </Text>
+            <Text style={styles.subtitle}>Entre para continuar salvando comida e reduzindo desperdício.</Text>
           </View>
 
-          <Text style={styles.label}>USUÁRIO</Text>
-          <TextInput
-            style={styles.input}
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+          <View style={styles.fields}>
+            <TextField
+              label="Usuário"
+              value={username}
+              onChangeText={setUsername}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TextField label="Senha" value={password} onChangeText={setPassword} secureTextEntry />
+          </View>
 
-          <Text style={[styles.label, { marginTop: 24 }]}>SENHA</Text>
-          <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry />
-
-          <Pressable
+          <TextButton
+            title="Esqueci minha senha"
+            style={styles.forgot}
             onPress={() =>
               Alert.alert('Esqueci minha senha', 'Para recuperar a senha, procure o administrador do sistema.')
             }
-          >
-            <Text style={styles.forgot}>Esqueci minha senha</Text>
-          </Pressable>
+          />
 
-          <PrimaryButton title="Entrar" onPress={handleLogin} loading={loading} style={{ marginTop: 28 }} />
+          <PrimaryButton title="Entrar" onPress={handleLogin} loading={loading} style={styles.mainButton} />
 
-          <Pressable onPress={() => navigation.navigate('Register')} style={styles.footer}>
-            <Text style={styles.footerText}>
-              Não tem conta? <Text style={styles.footerLink}>Criar conta</Text>
-            </Text>
-          </Pressable>
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Não tem conta?</Text>
+            <TextButton title="Criar conta" color={colors.orangeDark} onPress={() => navigation.navigate('Register')} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -86,25 +72,15 @@ export default function LoginScreen({ navigation }) {
 
 export const authStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 32, paddingVertical: 40 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 40 },
   header: { alignItems: 'center', marginBottom: 40 },
-  title: { fontFamily: fonts.title, fontSize: 26, color: colors.black, marginTop: 28 },
-  subtitle: { color: colors.muted, fontSize: 15, textAlign: 'center', marginTop: 16, lineHeight: 22 },
-  label: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, marginBottom: 8, letterSpacing: 0.5 },
-  input: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    height: 52,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: colors.dark,
-  },
-  forgot: { color: colors.green, fontSize: 13, textAlign: 'right', marginTop: 14 },
-  footer: { marginTop: 24, alignItems: 'center' },
-  footerText: { color: colors.greenLabel, fontSize: 13 },
-  footerLink: { color: colors.orange },
+  title: { ...type.headlineMedium, color: colors.dark, marginTop: 24 },
+  subtitle: { ...type.bodyLarge, color: colors.textSecondary, textAlign: 'center', marginTop: 12 },
+  fields: { gap: 16 },
+  forgot: { alignSelf: 'flex-end', marginTop: 4 },
+  mainButton: { marginTop: 20 },
+  footer: { marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  footerText: { ...type.bodyMedium, color: colors.textSecondary },
 });
 
 const styles = authStyles;

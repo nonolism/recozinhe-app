@@ -7,10 +7,9 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '../api';
-import { PrimaryButton } from '../components/ui';
-import { colors, fonts } from '../theme';
+import { IconButton, PrimaryButton } from '../components/ui';
+import { colors, sizes, type } from '../theme';
 
-// Tela "Camera" do Figma: tira a foto (ou escolhe da galeria) e envia para a IA
 export default function CameraScreen({ navigation }) {
   const cameraRef = useRef(null);
   const [permission, requestPermission] = useCameraPermissions();
@@ -22,7 +21,6 @@ export default function CameraScreen({ navigation }) {
     setSending(true);
     try {
       const photo = await api.uploadPhoto(uri, source);
-      // replace: ao voltar da tela de resultado, o usuário não cai de novo na câmera
       navigation.replace('PhotoResult', { photoId: photo.id, photo });
     } catch (error) {
       setSending(false);
@@ -41,7 +39,6 @@ export default function CameraScreen({ navigation }) {
     if (!result.canceled) send(result.assets[0].uri, 'galeria');
   }
 
-  // Enquanto a IA analisa
   if (sending) {
     return (
       <View style={[styles.container, styles.center]}>
@@ -62,18 +59,26 @@ export default function CameraScreen({ navigation }) {
       )}
 
       <SafeAreaView style={styles.overlay}>
-        {/* Topo: fechar, título e lanterna */}
         <View style={styles.top}>
-          <Pressable style={styles.circle} onPress={() => navigation.goBack()}>
-            <Text style={styles.close}>x</Text>
-          </Pressable>
+          <IconButton
+            icon="x"
+            label="Fechar câmera"
+            size={sizes.touchTarget}
+            color={colors.white}
+            background={OVERLAY}
+            onPress={() => navigation.goBack()}
+          />
           <Text style={styles.title}>Fotografar</Text>
-          <Pressable style={styles.circle} onPress={() => setTorch((value) => !value)}>
-            <Feather name={torch ? 'zap' : 'zap-off'} size={18} color={colors.white} />
-          </Pressable>
+          <IconButton
+            icon={torch ? 'zap' : 'zap-off'}
+            label={torch ? 'Desligar lanterna' : 'Ligar lanterna'}
+            size={sizes.touchTarget}
+            color={colors.white}
+            background={OVERLAY}
+            onPress={() => setTorch((value) => !value)}
+          />
         </View>
 
-        {/* Moldura verde */}
         {hasPermission ? (
           <View style={styles.frame} pointerEvents="none">
             <View style={[styles.corner, styles.topLeft]} />
@@ -86,24 +91,42 @@ export default function CameraScreen({ navigation }) {
             <Text style={styles.permissionText}>
               Precisamos da sua permissão para usar a câmera. Você também pode escolher uma foto da galeria.
             </Text>
-            <PrimaryButton title="Permitir câmera" color={colors.green} onPress={requestPermission} />
+            <PrimaryButton title="Permitir câmera" color={colors.greenDark} onPress={requestPermission} />
           </View>
         )}
 
-        {/* Base: galeria, disparo, virar câmera */}
         <View style={styles.bottom}>
-          <Pressable style={styles.gallery} onPress={pickFromGallery}>
-            <Feather name="image" size={22} color={colors.dark} />
-          </Pressable>
-          <Pressable style={styles.shutter} onPress={takePicture} disabled={!hasPermission}>
+          <View style={styles.action}>
+            <Pressable
+              style={({ pressed }) => [styles.gallery, pressed && styles.pressed]}
+              onPress={pickFromGallery}
+              accessibilityRole="button"
+              accessibilityLabel="Escolher da galeria"
+            >
+              <Feather name="image" size={sizes.icon} color={colors.dark} />
+            </Pressable>
+            <Text style={styles.actionLabel}>Galeria</Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.shutter, pressed && styles.pressed]}
+            onPress={takePicture}
+            disabled={!hasPermission}
+            accessibilityRole="button"
+            accessibilityLabel="Tirar foto"
+          >
             <View style={styles.shutterInner} />
           </Pressable>
-          <Pressable
-            style={[styles.circle, styles.bigCircle]}
-            onPress={() => setFacing((value) => (value === 'back' ? 'front' : 'back'))}
-          >
-            <Feather name="refresh-cw" size={20} color={colors.white} />
-          </Pressable>
+          <View style={styles.action}>
+            <Pressable
+              style={({ pressed }) => [styles.flip, pressed && styles.pressed]}
+              onPress={() => setFacing((value) => (value === 'back' ? 'front' : 'back'))}
+              accessibilityRole="button"
+              accessibilityLabel="Virar câmera"
+            >
+              <Feather name="refresh-cw" size={sizes.icon} color={colors.white} />
+            </Pressable>
+            <Text style={styles.actionLabel}>Virar</Text>
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -111,52 +134,55 @@ export default function CameraScreen({ navigation }) {
 }
 
 const CORNER = 72;
+const OVERLAY = 'rgba(60,60,60,0.85)';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.black },
   center: { alignItems: 'center', justifyContent: 'center', padding: 32 },
   overlay: { flex: 1, justifyContent: 'space-between' },
   top: {
+    height: sizes.topAppBar,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: 16,
+    gap: 8,
+    paddingHorizontal: sizes.margin,
+    marginTop: 8,
   },
-  circle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(60,60,60,0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bigCircle: { width: 52, height: 52, borderRadius: 26 },
-  close: { color: colors.white, fontSize: 18, fontFamily: fonts.title },
-  title: { color: colors.white, fontFamily: fonts.title, fontSize: 18 },
+  title: { ...type.titleLarge, color: colors.white, flex: 1 },
   frame: { alignSelf: 'center', width: '82%', aspectRatio: 1.05 },
-  corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.green },
+  corner: { position: 'absolute', width: CORNER, height: CORNER, borderColor: colors.greenLight },
   topLeft: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 4 },
   topRight: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 4 },
   bottomLeft: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 4 },
   bottomRight: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 4 },
   permission: { paddingHorizontal: 32, gap: 20 },
-  permissionText: { color: colors.white, textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  permissionText: { ...type.bodyLarge, color: colors.white, textAlign: 'center' },
   bottom: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 40,
+    paddingHorizontal: 32,
     paddingBottom: 32,
   },
+  action: { alignItems: 'center', gap: 8, width: 64 },
+  actionLabel: { ...type.labelMedium, color: colors.white },
   gallery: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: colors.placeholder,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: '#E9E2D2',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  flip: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: OVERLAY,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.75 },
   shutter: {
     width: 88,
     height: 88,
@@ -164,8 +190,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 28,
   },
   shutterInner: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.red },
-  sendingTitle: { color: colors.white, fontFamily: fonts.title, fontSize: 20, marginTop: 24 },
-  sendingText: { color: colors.placeholder, textAlign: 'center', marginTop: 10, fontSize: 14 },
+  sendingTitle: { ...type.titleLarge, color: colors.white, marginTop: 24 },
+  sendingText: { ...type.bodyLarge, color: colors.onDarkSecondary, textAlign: 'center', marginTop: 12 },
 });

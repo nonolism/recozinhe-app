@@ -1,8 +1,4 @@
-import {
-  SpaceGrotesk_500Medium,
-  SpaceGrotesk_700Bold,
-  useFonts,
-} from '@expo-google-fonts/space-grotesk';
+import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from '@expo-google-fonts/space-grotesk';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -30,8 +26,6 @@ const Tab = createBottomTabNavigator();
 
 const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background } };
 
-// As 3 abas principais. A barra de baixo é a do Figma (componente BottomBar);
-// o botão da câmera abre a tela "Camera" por cima de tudo.
 function MainTabs() {
   return (
     <Tab.Navigator
